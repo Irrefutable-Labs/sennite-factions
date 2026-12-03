@@ -4,7 +4,7 @@
 # the publisher's server (Server/) open on the Wi-Fi, so the game on a phone reaches it. Both run until
 # Ctrl-C. The account and the server's record are kept in Saved/Publisher/ between runs.
 #
-#   DSM_APP_HOST_BIN   dsm-app-host, built from the DSM commit the storage set runs (the beta set: DSM main)
+#   DSM_APP_HOST_BIN   dsm-app-host, built from the DSM commit the storage set runs (the beta set: DSM v0.1.1-beta.5)
 #   DSM_ENV_CONFIG     that storage set's env config (the beta set: dsm_client/frontend/public/dsm_env_config.toml
 #                      of the same DSM checkout)
 #   SENNITE_LAN_IP     this computer's address on the Wi-Fi (default: en0's)

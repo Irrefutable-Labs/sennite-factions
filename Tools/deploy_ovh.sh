@@ -7,9 +7,10 @@
 #
 #   SENNITE_HOST     the games host (default 148.113.137.67, dsm-games-1)
 #   SSH_KEY          (default ~/.ssh/dsm-deploy)
-#   DSM_ENV_CONFIG   the beta storage set's env config: DSM main's dsm_client/frontend/public/dsm_env_config.toml
+#   DSM_ENV_CONFIG   the beta storage set's env config: DSM v0.1.1-beta.5's dsm_client/frontend/public/dsm_env_config.toml
 #                    (first deploy, or with DSM_ENV_CONFIG set again to change it)
-#   DSM_APP_HOST_TAG the dsm-app-host image on the host (default 512759a5d: DSM main, as Wildstate's and Open Boxes')
+#   DSM_APP_HOST_TAG the dsm-app-host image on the host (default 512759a5d: built from DSM 512759a5d, as Wildstate's and
+#                    Open Boxes'; v0.1.1-beta.5's host code: the tag, 38500b80a, adds only a TLA runner change)
 #
 # On the host, /opt/sennite holds account/ (the publisher's DSM account: keys and RECOVERY_MNEMONIC; never
 # replace it with an older copy), ingress/, server/ (the server's record and the match secret), network/,
