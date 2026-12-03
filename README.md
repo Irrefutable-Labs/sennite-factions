@@ -8,6 +8,24 @@ Members invite players and vote to remove a member; the invitations, the removal
 
 **It is tested.** 19 automated checks start the game, press the real keys or tap the real buttons, and check what happens, including two copies of the game playing each other over the network. See [Checks](#checks).
 
+**It is released.** [v0.1.0](https://github.com/Irrefutable-Labs/sennite-factions/releases/tag/v0.1.0) is an APK for Android phones, for the wallet of DSM [v0.1.1-beta.5](https://github.com/deterministicstatemachine/dsm/releases/tag/v0.1.1-beta.5). See [Install the APK](#install-the-apk).
+
+## Install the APK
+
+The latest release, [v0.1.0](https://github.com/Irrefutable-Labs/sennite-factions/releases/tag/v0.1.0) (2026-11-26), is `sennite-factions-v0.1.0-release.apk` (602,769,464 bytes) and its checksum, `sennite-factions-v0.1.0-release.apk.sha256`. It is the app `com.irrefutablelabs.sennitefactions`, version 0.1.0, built from `fbaa288`, and it talks to the hosted publisher's server ([Where it runs](#where-it-runs)): nothing runs on your own computer. The game's code on `main` is the same as at `fbaa288`; since then `main` has added the Linux match server's target, the deploy scripts, and a longer wait in the server for a wallet's answer.
+
+1. On the same phone, install the DSM wallet, `dsm-wallet-v0.1.1-beta.5.apk` from [DSM v0.1.1-beta.5](https://github.com/deterministicstatemachine/dsm/releases/tag/v0.1.1-beta.5), and create a wallet (or restore one from its 24 words). As installed, the wallet is on DSM's beta network, the one the hosted publisher's account is on. Its first ERA is **Get your welcome ERA**, from the network's faucet ([DSM's guide: the wallet](https://deterministicstatemachine.github.io/dsm/wallet.html)).
+2. Check the APK and install it, with the phone on adb:
+
+   ```bash
+   shasum -a 256 -c sennite-factions-v0.1.0-release.apk.sha256
+   adb install -r sennite-factions-v0.1.0-release.apk
+   ```
+
+3. In the game, STORE, then CONNECT YOUR WALLET: it opens the DSM wallet on the game's connect code, and you approve the connection there. Every purchase, trade and vote after that waits in the wallet under Apps, Waiting. GET D-BUCKS swaps 2 ERA for D-bucks ([The menus](#the-menus)).
+
+The menus have no way into a faction match yet ([State](#state), A match).
+
 ## What DSM is
 
 DSM (the Deterministic State Machine) is a state and identity layer. Each person's wallet keeps its own hash chain of what it owns and has done. Every change is signed (post-quantum SPHINCS+) and checked by the parties themselves.
@@ -29,6 +47,8 @@ Two currencies appear in the game:
 
 - **ERA** is DSM's own token. The beta network's faucet hands it out; it pays for writes and creation fees.
 - **D-bucks** (`DBUCKS`) is the game's currency, issued by the publisher's account (100,000,000 in all). Players get it by swapping ERA through the publisher's vault. The vault opens at 10 ERA to 10,000 D-bucks with a 1% fee, so the rate moves with each trade: on 2026-11-26, 2 ERA got 1,652 D-bucks.
+
+**Which DSM.** The game targets DSM's current release, [v0.1.1-beta.5](https://github.com/deterministicstatemachine/dsm/releases/tag/v0.1.1-beta.5) ([its guide](https://deterministicstatemachine.github.io/dsm/)): the v0.1.0 release asks for its wallet, the beta network's storage set was set up for it, and the hosted publisher's account is deployed with `dsm-app-host` from DSM `512759a5d` (`Tools/deploy_ovh.sh`'s default), whose host code is the release's. The server's own DSM client is an earlier package from DSM `main` (`Server/vendor/`, see [`Server/README.md`](Server/README.md)).
 
 ## How the game is split
 
@@ -56,7 +76,9 @@ Matches run on ordinary Unreal networking. DSM handles ownership, the economy an
 | `POST /players`, `GET /players/me` | A player token for this game, and the wallet's connect code |
 | `POST /players/me/materials` | Ask the wallet to prove what it holds |
 | `GET /shop`, `GET /shop/swap`, `POST /shop/...` | The store and the ERA/D-bucks swap; each sale is approved in the wallet |
-| `GET /world`, `GET /parcels/<id>/base`, `POST /factions` | Parcels, bases, founding and running a faction |
+| `GET /world`, `GET /parcels/<id>/base`, `POST /factions`, `POST /factions/<id>/...` | Parcels, bases, founding and running a faction (invitations, changes, commitments, withdrawals) |
+| `GET /players/free` | The connected wallets in no faction, whom a member can invite |
+| `GET /players/me/prizes` | What the wallet has won and not collected |
 | `POST /players/me/hero-pass`, `GET /hero-passes/<id>` | A pass that lets a game server give a player the hero they bought |
 | `POST /matches/<id>/tickets` | A ticket into a faction match |
 | `GET /requests/<id>` | How a request the wallet must approve stands |
@@ -82,7 +104,7 @@ Redeploy: `Tools/deploy_ovh.sh` (the server and account), `Tools/build_linux_mat
 | Everything | Unreal Engine 5.8 (Epic Games Launcher), macOS with Xcode |
 | The heroes, lasers and props | The Fab packs listed under [Quick start](#quick-start), added to your Fab library |
 | Android | The engine's Android target platform (Launcher, UE 5.8, Options, Target Platforms, Android); the Android SDK with adb; NDK r27c (27.2.12479018); Java (Android Studio's); `ANDROID_HOME`, `NDKROOT` and `JAVA_HOME` default to Android Studio's |
-| A publisher's server of your own | Node 20+, and `dsm-app-host` built from the DSM commit the storage set runs (the beta set: DSM `main`) |
+| A publisher's server of your own | Node 20+, and `dsm-app-host` from the DSM the storage set runs (the beta set: DSM v0.1.1-beta.5; the hosted publisher is deployed with `512759a5d`, the release's host code) |
 | The Linux match server | A Linux machine with Unreal Engine 5.8.4 built from source (Unreal builds dedicated servers only from source) |
 
 ## Quick start
@@ -134,6 +156,8 @@ Each of these waits for the player to approve in the DSM wallet, then for the wa
 | Price for 2 ERA in D-bucks | 78 s |
 | Swap 2 ERA for D-bucks | 85 s |
 | Buy a skin (BUY to "is the wallet's") | 68 s |
+
+They vary: the server waits up to fifteen minutes for the wallet's answer to a trade of ERA for D-bucks or a swap (`until` in `Server/src/publisher/shop.ts` and `swap.ts`), because on the beta network the same day a wallet took 4 to 7 minutes to work out a price after the player approved.
 
 So none of them runs in the middle of a match. A match uses what the wallet proved before it started; its prize is locked before and collected after.
 
@@ -219,7 +243,7 @@ For a publisher of your own on this computer's Wi-Fi (development only):
 DSM_APP_HOST_BIN=<dsm-app-host> DSM_ENV_CONFIG=<the storage set's env config> Tools/phone_publisher.sh
 ```
 
-runs the publisher's side until Ctrl-C: its own `dsm-app-host`, with a relay the DSM wallet on a phone can reach, and the publisher's server on port 8790. `DSM_APP_HOST_BIN` is built from the DSM commit the storage set runs (for the beta set, DSM main) and `DSM_ENV_CONFIG` is that set's env config (for the beta set, `dsm_client/frontend/public/dsm_env_config.toml` in that checkout). On its first run it asks the network's faucet to fund the account. The account and the server's record are kept in `Saved/Publisher/` (`SENNITE_PUBLISHER_DIR`; one folder per storage set). `Saved/Publisher/host` is a hot wallet with its recovery phrase on disk: keep only test balances on it.
+runs the publisher's side until Ctrl-C: its own `dsm-app-host`, with a relay the DSM wallet on a phone can reach, and the publisher's server on port 8790. `DSM_APP_HOST_BIN` is a `dsm-app-host` from the DSM the storage set runs (for the beta set, v0.1.1-beta.5: in a DSM checkout of that tag, `cargo build --release --locked -p dsm-app-host` makes `target/release/dsm-app-host`) and `DSM_ENV_CONFIG` is that set's env config (for the beta set, `dsm_client/frontend/public/dsm_env_config.toml` in that checkout). On its first run it asks the network's faucet to fund the account. The account and the server's record are kept in `Saved/Publisher/` (`SENNITE_PUBLISHER_DIR`; one folder per storage set). `Saved/Publisher/host` is a hot wallet with its recovery phrase on disk: keep only test balances on it.
 
 ```bash
 Tools/phone_game.sh

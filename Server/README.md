@@ -13,17 +13,25 @@ What is here:
 | `src/dsm/` | What the server asks of the publisher's account: cell writes and their facts, contributions and the funding read, authored objects. |
 | `src/publisher/` | The publisher's server: parcel assignments, proposing members' changes, the 48-hour clock, what stands in play, the shop (`shop.ts`: D-bucks, the vault that sells them for ERA, skins, heroes and guns), swaps through the publisher's vaults (`swap.ts`), matches and their prizes (`matches.ts`), and what the game client asks of it over HTTP (`service.ts`). `main.ts` starts it. |
 | `world/` | The publisher's game assets: the prefab catalogue, the parcel registry, what the account issues, the shop (`shop.json`: D-bucks, the vault's opening reserves and fee, the skins, heroes and weapons and their prices), and what a match pays (`matches.json`). |
-| `vendor/` | DSM's TypeScript client, packed from DSM `main` at `262050ec0` (`clients/typescript`, `npm pack`; 0.1.1-beta.4). It needs a `dsm-app-host` from the same DSM: `wait` holds on the host's `/activity/{after}/wait`. |
+| `vendor/` | DSM's TypeScript client, packed from DSM `main` at `262050ec0` (`clients/typescript`, `npm pack`; 0.1.1-beta.4), a commit in the history of DSM's current release, v0.1.1-beta.5. It needs a `dsm-app-host` that serves `/activity/{after}/wait`, which `wait` holds on. The hosted publisher's server is deployed with it beside `dsm-app-host` from DSM `512759a5d` (`Tools/deploy_ovh.sh`'s default), whose host code is v0.1.1-beta.5's. |
 | `docs/dsm-gaps.md` | What the specification needs that DSM's app surface does not offer yet. |
 | `formal/` | Formal models of the lineage and of supply (spec 12.4), in TLA+, and the script that checks them. |
 
 ## Checks
 
-The rules on their own:
+Node 20 or later (`package.json`, `engines`). Once, in this folder:
+
+```bash
+npm ci
+```
+
+The rules on their own (`test/faction`, `test/publisher`):
 
 ```bash
 npm test
 ```
+
+`npm run typecheck` checks the types, tests included.
 
 The suites on DSM. They run real `dsm-app-host` accounts (the publisher's and each player's wallet)
 on a real storage set, and refuse to run without one:
@@ -79,6 +87,8 @@ hero pass and a crate then gives with its rounds:
 ```bash
 DSM_APP_HOST_BIN=<...> DSM_ENV_CONFIG=<...> ../Tools/check_base_editor.sh
 ```
+
+(It is `npm run test:game` with those two settings, after an `npm ci` if `node_modules` is missing.)
 
 And the game with a seat taken offline, on a developer's own set: the player builds, the leader seat
 of the next change is stopped, the game goes on showing the base and says building is paused, and
@@ -205,10 +215,15 @@ server tells this server who won, or `void`, and closes.
 
 ## Running it for the game
 
-The publisher's account is a `dsm-app-host` (DSM's `BUILDING_APPS.md` says how to run one; in a DSM
-checkout, `make app-dev` or `make app-dev-local`). Then:
+The publisher's account is a `dsm-app-host` (DSM's [`BUILDING_APPS.md`](https://github.com/deterministicstatemachine/dsm/blob/v0.1.1-beta.5/BUILDING_APPS.md)
+says how to run one; in a DSM checkout, `make app-dev` for an account on the beta network, funded from its faucet, with
+its ingress on `127.0.0.1:8787`, or `make app-dev-local` on a storage set of your own). For the beta network, use DSM
+v0.1.1-beta.5, the release the beta network's storage set runs, and its env config,
+`dsm_client/frontend/public/dsm_env_config.toml` in that checkout. The hosted publisher's side is in
+[`../deploy/README.md`](../deploy/README.md). Then:
 
 ```bash
+npm ci
 npm run build
 ```
 
