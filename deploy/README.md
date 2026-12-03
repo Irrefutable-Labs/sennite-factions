@@ -20,7 +20,8 @@ The released APK, [v0.1.0](https://github.com/Irrefutable-Labs/sennite-factions/
   account running. The first deploy also needs `DSM_ENV_CONFIG=<DSM checkout>/dsm_client/frontend/public/dsm_env_config.toml`
   (the beta storage set's, as at DSM v0.1.1-beta.5), funds the new account from the beta faucet and
   adds the HTTPS name and the relay's firewall port (8445). `DSM_APP_HOST_TAG` names another `dsm-app-host` image on
-  the host.
+  the host. The server's image has the DSM client `Server/vendor/` holds at that revision: `dsm-app-client`
+  0.1.1-beta.5 (v0.1.1-beta.5's package) from the revision that brought it in, 0.1.1-beta.4 before it.
 - **The match server:** `Tools/build_linux_match_server.sh` from a full checkout (Content too), the same one the APK
   is packaged from: the engine refuses a game whose build differs from the server's. It builds on a Linux machine with
   a source-built Unreal Engine 5.8.4 (`BUILD_HOST`; Unreal builds dedicated servers only from source) and ships the

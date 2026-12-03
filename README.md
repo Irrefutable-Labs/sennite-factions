@@ -48,7 +48,7 @@ Two currencies appear in the game:
 - **ERA** is DSM's own token. The beta network's faucet hands it out; it pays for writes and creation fees.
 - **D-bucks** (`DBUCKS`) is the game's currency, issued by the publisher's account (100,000,000 in all). Players get it by swapping ERA through the publisher's vault. The vault opens at 10 ERA to 10,000 D-bucks with a 1% fee, so the rate moves with each trade: on 2026-11-26, 2 ERA got 1,652 D-bucks.
 
-**Which DSM.** The game targets DSM's current release, [v0.1.1-beta.5](https://github.com/deterministicstatemachine/dsm/releases/tag/v0.1.1-beta.5) ([its guide](https://deterministicstatemachine.github.io/dsm/)): the v0.1.0 release asks for its wallet, the beta network's storage set was set up for it, and the hosted publisher's account is deployed with `dsm-app-host` from DSM `512759a5d` (`Tools/deploy_ovh.sh`'s default), whose host code is the release's. The server's own DSM client is an earlier package from DSM `main` (`Server/vendor/`, see [`Server/README.md`](Server/README.md)).
+**Which DSM.** The game targets DSM's current release, [v0.1.1-beta.5](https://github.com/deterministicstatemachine/dsm/releases/tag/v0.1.1-beta.5) ([its guide](https://deterministicstatemachine.github.io/dsm/)): the v0.1.0 release asks for its wallet, the beta network's storage set was set up for it, and the hosted publisher's account is deployed with `dsm-app-host` from DSM `512759a5d` (`Tools/deploy_ovh.sh`'s default), whose host code is the release's. The server's own DSM client is the release's package, `dsm-app-client` 0.1.1-beta.5 (`Server/vendor/`, see [`Server/README.md`](Server/README.md)); the hosted server has it from its next redeploy.
 
 ## How the game is split
 

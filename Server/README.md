@@ -13,7 +13,7 @@ What is here:
 | `src/dsm/` | What the server asks of the publisher's account: cell writes and their facts, contributions and the funding read, authored objects. |
 | `src/publisher/` | The publisher's server: parcel assignments, proposing members' changes, the 48-hour clock, what stands in play, the shop (`shop.ts`: D-bucks, the vault that sells them for ERA, skins, heroes and guns), swaps through the publisher's vaults (`swap.ts`), matches and their prizes (`matches.ts`), and what the game client asks of it over HTTP (`service.ts`). `main.ts` starts it. |
 | `world/` | The publisher's game assets: the prefab catalogue, the parcel registry, what the account issues, the shop (`shop.json`: D-bucks, the vault's opening reserves and fee, the skins, heroes and weapons and their prices), and what a match pays (`matches.json`). |
-| `vendor/` | DSM's TypeScript client, packed from DSM `main` at `262050ec0` (`clients/typescript`, `npm pack`; 0.1.1-beta.4), a commit in the history of DSM's current release, v0.1.1-beta.5. It needs a `dsm-app-host` that serves `/activity/{after}/wait`, which `wait` holds on. The hosted publisher's server is deployed with it beside `dsm-app-host` from DSM `512759a5d` (`Tools/deploy_ovh.sh`'s default), whose host code is v0.1.1-beta.5's. |
+| `vendor/` | DSM's TypeScript client, `dsm-app-client` 0.1.1-beta.5: the package of DSM's release v0.1.1-beta.5 (`38500b80a`), as `npm pack dsm-app-client@0.1.1-beta.5` gives it; its `dist/` is what `tsc` builds from the tag's `clients/typescript`. It needs a `dsm-app-host` that serves `/activity/{after}/wait`, which `wait` holds on. The hosted publisher's account runs `dsm-app-host` from DSM `512759a5d` (`Tools/deploy_ovh.sh`'s default), whose host code is v0.1.1-beta.5's; the hosted server has this package from its next redeploy (until then, 0.1.1-beta.4). See [With this package](#with-this-package) for what has been run with it. |
 | `docs/dsm-gaps.md` | What the specification needs that DSM's app surface does not offer yet. |
 | `formal/` | Formal models of the lineage and of supply (spec 12.4), in TLA+, and the script that checks them. |
 
@@ -97,6 +97,22 @@ it builds again when the seat returns:
 ```bash
 DSM_APP_HOST_BIN=<...> DSM_ENV_CONFIG=<...> DSM_STORAGE_NODE_BIN=<...> ../Tools/check_building_paused.sh
 ```
+
+### With this package
+
+Run on one Mac on 2026-12-03 with `dsm-app-client` 0.1.1-beta.5 in `vendor/`, the `dsm-app-host` of the v0.1.1-beta.5
+release (`dsm-app-host-0.1.1-beta.5-macos-arm64.tar.gz`, checked against the release's `SHA256SUMS`) and a storage set
+of five local nodes built from the tag, laid out as its `make nodes-up` lays one out:
+
+- `npm run typecheck` and `npm run build` pass; `npm test` passes, 83 tests.
+- `npm run test:seats` passes, 4 tests.
+- `npm run test:dsm`: 8 of its 10 suites pass (56 of 64 tests). In `shop.test.ts` 5 of 7 tests and in `swap.test.ts`
+  3 of 4 fail at the price request (`Shop.price`, `Swap.price`): the wallet does not answer it within the suite's
+  wait (`awaiting_approval, the grant does not cover this pair`; once `unanswered, a price is information and carries
+  no authority`), and the steps after it find no D-bucks. They fail in the same way with the 0.1.1-beta.4 package on
+  the same host and set.
+- Not run with it: the game checks (`npm run test:game`, `check_base_editor.sh`, `check_building_paused.sh`), which
+  need the Unreal game built, and the suites on the beta network's storage set.
 
 ## Formal models (spec 12.4)
 
